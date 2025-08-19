@@ -20,10 +20,9 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  GlobalKey<FormState>formKey = GlobalKey();
+  GlobalKey<FormState> formKey = GlobalKey();
   bool isLoading = false;
   String? email, password;
-
   @override
   Widget build(BuildContext context) {
     return ModalProgressHUD(
@@ -37,7 +36,7 @@ class _LoginPageState extends State<LoginPage> {
             child: ListView(
               children: [
                 SizedBox(height: 75),
-                Image.asset("assets/scholar.png", height: 100,),
+                Image.asset("assets/scholar.png", height: 100),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -51,7 +50,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ],
                 ),
-                SizedBox(height: 75,),
+                SizedBox(height: 75),
                 Row(
                   children: [
                     Text(
@@ -62,44 +61,48 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 SizedBox(height: 20),
                 CustomTextFormField(
-                    onChanged: (data){
-                      email=data;
-                    },
-                    hintText: "Email"),
+                  onChanged: (data) {
+                    email = data;
+                  },
+                  hintText: "Email",
+                ),
                 SizedBox(height: 15),
                 CustomTextFormField(
-                    onChanged: (data){
-                      password=data;
-                    },
-                    hintText: "Password"),
+                  obscureText: true,
+                  onChanged: (data) {
+                    password = data;
+                  },
+                  hintText: "Password",
+                ),
                 SizedBox(height: 20),
-                CustomButton(onTap: () async {
-                  if (formKey.currentState!.validate()) {
-                    try {
-                      isLoading=true;
-                      setState(() {
-                      });
-                      await loginUser();
-                      Navigator.pushNamed(context, ChatPage.routeName);
-                    }
-                    on FirebaseException catch (e) {
-                      if (e.code == "user-not-found") {
-                        showSnackBar(context, "user not found");
-                      } else if (e.code == "wrong-password") {
-                        showSnackBar(context, "wrong password");
+                CustomButton(
+                  onTap: () async {
+                    if (formKey.currentState!.validate()) {
+                      try {
+                        isLoading = true;
+                        setState(() {});
+                        await loginUser();
+                        Navigator.pushNamed(
+                          context,
+                          ChatPage.routeName,
+                          arguments: email,
+                        );
+                      } on FirebaseException catch (e) {
+                        if (e.code == "user-not-found") {
+                          showSnackBar(context, "user not found");
+                        } else if (e.code == "wrong-password") {
+                          showSnackBar(context, "wrong password");
+                        }
+                      } catch (e) {
+                        print(e.toString());
+                        showSnackBar(context, "there was an error");
                       }
+                      isLoading = false;
+                      setState(() {});
                     }
-                    catch (e) {
-                      print(e.toString());
-                      showSnackBar(context, "there was an error");
-                    }
-                    isLoading=false;
-                    setState(() {
-
-                    });
-                  }
-                },
-                    textName: "Login"),
+                  },
+                  textName: "Login",
+                ),
                 SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -131,5 +134,4 @@ class _LoginPageState extends State<LoginPage> {
     UserCredential user = await FirebaseAuth.instance
         .signInWithEmailAndPassword(email: email!, password: password!);
   }
-
 }

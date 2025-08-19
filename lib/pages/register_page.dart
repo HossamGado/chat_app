@@ -74,6 +74,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 SizedBox(height: 15),
                 CustomTextFormField(
+                  obscureText: true,
                   onChanged: (data) {
                     password = data;
                   },
